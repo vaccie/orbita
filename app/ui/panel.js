@@ -412,6 +412,7 @@ const VIEWS = {
           <div class="seg" id="mode"><button data-m="hold" class="${s.triggerMode === 'hold' ? 'on' : ''}">Tieni premuto Shift</button><button data-m="double" class="${s.triggerMode === 'double' ? 'on' : ''}">Doppio Shift</button></div></div>
         <div class="set"><div class="grow"><b>Ritardo</b><small>Quanto tenere premuto Shift prima che compaia il cerchio: <b id="dv">${s.holdDelay} ms</b></small></div><input type="range" min="180" max="700" step="20" value="${s.holdDelay}" id="delay"></div>
         <div class="set"><div class="grow"><b>Voce nel menu del tasto destro</b><small>Aggiunge «Apri con Orbita». Su Windows 11 è in «Mostra altre opzioni».</small></div>${sw('contextMenu', s.contextMenu)}</div>
+        <div class="set"><div class="grow"><b>Avvisami quando esce una nuova versione</b><small>Controlla su GitHub all'avvio e ogni 6 ore. Non invia nessun dato.</small></div>${sw('autoUpdate', s.autoUpdate !== false)}<button class="btn sm" id="chk">Controlla ora</button></div>
         <div class="set"><div class="grow"><b>Avvia con Windows</b><small>Orbita parte in background, con l'icona vicino all'orologio.</small></div>${sw('openAtLogin', s.openAtLogin)}</div>
       </div>
       <h2>Ordine delle azioni</h2>
@@ -442,6 +443,11 @@ const VIEWS = {
     el.querySelectorAll('[data-t]').forEach((c) => (c.onchange = () => set({ [c.dataset.t]: c.dataset.t === 'knownSenders' ? c.value.split('\n').map((x) => x.trim()).filter(Boolean) : c.value })));
     el.querySelectorAll('[data-n]').forEach((c) => (c.onchange = () => set({ [c.dataset.n]: Math.max(1, +c.value || 1) })));
     el.querySelectorAll('[data-r]').forEach((c) => (c.onchange = () => { set({ [c.dataset.r]: +c.value }); c.previousElementSibling.querySelector('small').textContent = Math.round(c.value * 100) + '%'; }));
+    el.querySelector('#chk').onclick = async (e) => {
+      e.target.textContent = 'Controllo…';
+      const r = await orbita.invoke('update:check');
+      e.target.textContent = r && r.available ? `Disponibile la ${r.version}` : r && r.error ? 'Errore di rete' : 'Già aggiornato';
+    };
     el.querySelector('#reset').onclick = async () => { await orbita.invoke('settings:reset-learning'); el.querySelector('#reset').textContent = 'Fatto ✓'; };
   },
 };

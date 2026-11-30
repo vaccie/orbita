@@ -7,6 +7,11 @@ const DOWNLOAD = {
 };
 document.getElementById('dlSetup').href = DOWNLOAD.setup;
 document.getElementById('dlPortable').href = DOWNLOAD.portable;
+// numero dell'ultima versione, letto dalla Release di GitHub (se non risponde, non mostra niente)
+fetch('https://api.github.com/repos/vaccie/orbita/releases/latest')
+  .then((r) => (r.ok ? r.json() : null))
+  .then((rel) => { if (rel && rel.tag_name) document.getElementById('ver').textContent = ' · versione ' + rel.tag_name.replace(/^v/, ''); })
+  .catch(() => {});
 
 // ---------------------------------------------------------------- icone (stesse dell'app)
 const ICONS = {

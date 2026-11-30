@@ -1,7 +1,7 @@
 {
   "name": "orbita",
   "productName": "Orbita",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Un cerchio di azioni intorno ai tuoi file. Tutto in locale, gratis.",
   "main": "main.js",
   "author": "Orbita",

@@ -9,6 +9,7 @@ const DEFAULT_SETTINGS = {
   smartOrder: true,           // il cerchio impara dalle tue abitudini
   contextMenu: false,
   openAtLogin: true,
+  autoUpdate: true,
   renameTemplate: '{tipo}_{mittente}_{data}',
   dateFormat: 'YYYY-MM-DD',
   knownSenders: ['Enel', 'TIM', 'Vodafone', 'Amazon', 'Aruba', 'Hera', 'A2A', 'Iren', 'Fastweb', 'Poste Italiane'],

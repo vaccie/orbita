@@ -11,6 +11,7 @@ const Trigger = require('./src/trigger');
 const actions = require('./src/actions');
 const versions = require('./src/versions');
 const rules = require('./src/rules');
+const updater = require('./src/updater');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 app.setAppUserModelId('app.orbita.desktop');
@@ -91,7 +92,7 @@ function toast(msg) {
   toastWin.webContents.send('toast', msg);
   toastWin.showInactive();
   clearTimeout(toastTimer);
-  if (msg.state !== 'progress') toastTimer = setTimeout(() => toastWin.webContents.send('toast:hide'), msg.state === 'error' ? 9000 : 6000);
+  if (msg.state !== 'progress' && msg.state !== 'update') toastTimer = setTimeout(() => toastWin.webContents.send('toast:hide'), msg.state === 'error' ? 9000 : 6000);
 }
 ipcMain.on('toast:hidden', () => toastWin && toastWin.hide());
 
@@ -368,6 +369,65 @@ ipcMain.handle('reveal', (_e, p) => shell.showItemInFolder(p));
 ipcMain.handle('open', (_e, p) => shell.openPath(p));
 ipcMain.handle('exists', (_e, p) => fs.existsSync(p));
 
+// ---------------------------------------------------------------- aggiornamenti
+let pendingUpdate = null;
+let updating = false;
+
+async function checkUpdates(manual = false) {
+  if (!manual && !store.settings.autoUpdate) return null;
+  let info;
+  try { info = await updater.check(); }
+  catch (e) {
+    if (manual) toast({ state: 'error', title: 'Controllo aggiornamenti non riuscito', body: String(e.message || e) });
+    return { error: String(e.message || e) };
+  }
+  if (!info.available) {
+    if (manual) toast({ state: 'done', title: 'Nessun aggiornamento', body: `Hai già l'ultima versione (${info.current}).` });
+    return info;
+  }
+  if (!manual && store.data.skippedVersion === info.version) return info;
+  pendingUpdate = info;
+  const portable = updater.isPortable() || !info.setupUrl;
+  toast({
+    state: 'update',
+    title: `Orbita ${info.version} disponibile`,
+    body: `Hai la versione ${info.current}.${info.notes ? ' ' + info.notes : ''}`,
+    buttons: [
+      { id: 'upd-now', label: portable ? 'Scarica' : 'Aggiorna ora', primary: true, close: false },
+      { id: 'upd-later', label: 'Più tardi' },
+      { id: 'upd-skip', label: 'Salta questa versione' },
+    ],
+  });
+  return info;
+}
+
+async function installUpdate() {
+  const info = pendingUpdate;
+  if (!info || updating) return;
+  if (updater.isPortable() || !info.setupUrl) {
+    shell.openExternal(info.page);
+    toastWin.webContents.send('toast:hide');
+    return;
+  }
+  updating = true;
+  try {
+    const file = await updater.download(info.setupUrl, info.setupSize, (pct) =>
+      toast({ state: 'progress', title: `Scarico Orbita ${info.version}`, body: `${pct}%` }));
+    toast({ state: 'progress', title: 'Installo l\'aggiornamento', body: "Orbita si chiude: segui l'installazione, alla fine riparte." });
+    setTimeout(() => updater.install(file), 1200);
+  } catch (e) {
+    updating = false;
+    toast({ state: 'error', title: 'Aggiornamento non riuscito', body: String(e.message || e), buttons: [{ id: 'upd-page', label: 'Scarica dal sito' }] });
+  }
+}
+
+ipcMain.on('toast:button', (_e, id) => {
+  if (id === 'upd-now') installUpdate();
+  if (id === 'upd-skip' && pendingUpdate) { store.data.skippedVersion = pendingUpdate.version; store.saveData(); }
+  if (id === 'upd-page') shell.openExternal(updater.PAGE);
+});
+ipcMain.handle('update:check', () => checkUpdates(true));
+
 // ---------------------------------------------------------------- promemoria
 function checkReminders() {
   const end = new Date(); end.setHours(23, 59, 59, 999);
@@ -448,6 +508,7 @@ function refreshTray() {
     { label: 'Note e scadenze', click: () => openPanel('notes') },
     { label: 'Versioni dei file', click: () => openPanel('history') },
     { label: 'Impostazioni', click: () => openPanel('settings') },
+    { label: 'Controlla aggiornamenti', click: () => checkUpdates(true) },
     { type: 'separator' },
     { label: 'Metti in pausa', type: 'checkbox', checked: trigger.paused, click: (m) => { trigger.paused = m.checked; refreshTray(); } },
     { label: 'Esci', click: () => app.quit() },
@@ -494,6 +555,8 @@ app.whenReady().then(async () => {
   for (const p of store.data.watched) if (fs.existsSync(p)) versions.watch(p, () => store.settings.maxVersions);
   checkReminders();
   setInterval(checkReminders, 10 * 60 * 1000);
+  setTimeout(() => checkUpdates(false), 15 * 1000);
+  setInterval(() => checkUpdates(false), 6 * 60 * 60 * 1000);
 
   if (!queueFiles(filesFromArgv(process.argv)) && !store.data.welcomed) {
     store.data.welcomed = true;
