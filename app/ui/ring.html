@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Orbita</title>
+<link rel="stylesheet" href="ring.css">
+</head>
+<body>
+  <div id="stage" aria-live="polite">
+    <div class="disc"></div>
+    <svg class="wedge" id="wedge" viewBox="-210 -210 420 420" width="420" height="420">
+      <path id="wedgePath"/>
+    </svg>
+    <div id="items"></div>
+    <div class="center" id="center">
+      <div class="c-icon" id="cIcon"></div>
+      <div class="c-title" id="cTitle"></div>
+      <div class="c-sub" id="cSub"></div>
+    </div>
+    <div class="note" id="note" hidden></div>
+  </div>
+  <script src="icons.js"></script>
+  <script src="ring.js"></script>
+</body>
+</html>

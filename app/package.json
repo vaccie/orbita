@@ -1,0 +1,64 @@
+{
+  "name": "orbita",
+  "productName": "Orbita",
+  "version": "1.0.0",
+  "description": "Un cerchio di azioni intorno ai tuoi file. Tutto in locale, gratis.",
+  "main": "main.js",
+  "author": "Orbita",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "selftest": "electron . --selftest"
+  },
+  "build": {
+    "appId": "app.orbita.desktop",
+    "productName": "Orbita",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist/**",
+      "!scripts/shots.js",
+      "!shots/**",
+      "!node_modules/canvas/**"
+    ],
+    "asarUnpack": [
+      "node_modules/uiohook-napi/**",
+      "src/native/**",
+      "node_modules/tesseract.js/**",
+      "node_modules/tesseract.js-core/**"
+    ],
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Orbita",
+      "artifactName": "Orbita-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Orbita-Portable.${ext}"
+    },
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "diff": "^9.0.0",
+    "jszip": "^3.10.2",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^3.11.174",
+    "tesseract.js": "^5.1.1",
+    "uiohook-napi": "^1.5.5",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "electron": "^37.10.3",
+    "electron-builder": "^26.18.0"
+  }
+}

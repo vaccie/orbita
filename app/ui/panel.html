@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data:">
+<title>Orbita</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <div class="drag"></div>
+  <aside class="side">
+    <div class="brand">
+      <img src="../assets/icon.png" alt="">
+      <div><b>Orbita</b><small id="ver"></small></div>
+    </div>
+    <nav id="nav">
+      <button data-view="home"><i data-icon="home"></i>Home</button>
+      <button data-view="recipes"><i data-icon="steps"></i>Ricette</button>
+      <button data-view="notes"><i data-icon="note"></i>Note e scadenze</button>
+      <button data-view="history"><i data-icon="history"></i>Versioni</button>
+      <button data-view="settings"><i data-icon="gear"></i>Impostazioni</button>
+    </nav>
+    <div class="side-foot">
+      <div class="pill"><span class="dot"></span><span id="modeLabel"></span></div>
+      <small>Funziona offline. I file non lasciano il PC.</small>
+    </div>
+  </aside>
+  <main id="main"></main>
+  <script src="icons.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>
