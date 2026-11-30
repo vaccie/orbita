@@ -524,23 +524,44 @@ def({
   },
 });
 
-def({
-  id: 'pdf-images', label: 'In immagini', icon: 'image', hue: 120, types: ['pdf'], pipe: true,
-  async run(ctx) {
-    const outputs = [];
-    for (const f of ctx.files) {
-      ctx.progress(`Trasformo ${path.basename(f)} in immagini…`);
-      const pages = await ctx.worker('pdfRender', { src: f, scale: 2, format: 'jpeg', quality: 0.9 });
-      const dir = uniquePath(path.join(path.dirname(f), path.basename(f, '.pdf') + ' - immagini'));
-      await fsp.mkdir(dir);
-      for (const pg of pages) {
-        const dest = path.join(dir, `Pagina ${String(pg.page).padStart(2, '0')}.jpg`);
-        await fsp.writeFile(dest, Buffer.from(pg.data));
-        outputs.push(dest);
-      }
+// PDF -> immagini. Una pagina: file accanto al PDF. Più pagine: cartella "nome - immagini".
+async function pdfToImages(ctx, format) {
+  const ext = format === 'png' ? 'png' : 'jpg';
+  const outputs = [];
+  let reveal = null;
+  for (const f of ctx.files) {
+    ctx.progress(`Trasformo ${path.basename(f)} in ${ext.toUpperCase()}…`);
+    // scala 2 ≈ 144 dpi: leggibile e non troppo pesante
+    const pages = await ctx.worker('pdfRender', { src: f, scale: 2, format: format === 'png' ? 'png' : 'jpeg', quality: 0.9 });
+    const base = path.basename(f, path.extname(f));
+    if (pages.length === 1) {
+      const dest = uniquePath(path.join(path.dirname(f), `${base}.${ext}`));
+      await fsp.writeFile(dest, Buffer.from(pages[0].data));
+      outputs.push(dest);
+      continue;
     }
-    return { outputs, message: `${plural(outputs.length, 'immagine creata', 'immagini create')}` };
-  },
+    const dir = uniquePath(path.join(path.dirname(f), `${base} - immagini`));
+    await fsp.mkdir(dir);
+    reveal = reveal || dir;
+    for (const pg of pages) {
+      const dest = path.join(dir, `${base} - pagina ${String(pg.page).padStart(2, '0')}.${ext}`);
+      await fsp.writeFile(dest, Buffer.from(pg.data));
+      outputs.push(dest);
+    }
+  }
+  return { outputs, reveal: reveal || undefined, message: `${plural(outputs.length, 'immagine ' + ext.toUpperCase() + ' creata', 'immagini ' + ext.toUpperCase() + ' create')}` };
+}
+
+def({
+  id: 'pdf-png', label: 'In PNG', icon: 'image', hue: 260, types: ['pdf'], pipe: true,
+  hint: 'Ogni pagina diventa un PNG',
+  run: (ctx) => pdfToImages(ctx, 'png'),
+});
+
+def({
+  id: 'pdf-images', label: 'In JPG', icon: 'image', hue: 120, types: ['pdf'], pipe: true,
+  hint: 'Ogni pagina diventa un JPG (più leggero)',
+  run: (ctx) => pdfToImages(ctx, 'jpeg'),
 });
 
 def({
@@ -664,7 +685,7 @@ def({
 // Ordine predefinito delle azioni per ogni tipo di file (prima versione del cerchio)
 const DEFAULT_ORDER = {
   image: ['img-email', 'img-pdf', 'img-nobg', 'img-jpg', 'img-ocr', 'smart-rename', 'img-compress', 'img-nobg-white', 'img-webp', 'img-png', 'img-half', 'copy-files', 'zip', 'compare', 'note', 'versions', 'watch', 'move', 'email', 'rename-date', 'copy-path'],
-  pdf: ['pdf-merge', 'smart-rename', 'pdf-compress', 'pdf-text', 'pdf-split', 'pdf-images', 'pdf-rotate', 'copy-files', 'compare', 'email', 'note', 'versions', 'watch', 'zip', 'move', 'rename-date', 'copy-path'],
+  pdf: ['pdf-merge', 'smart-rename', 'pdf-compress', 'pdf-text', 'pdf-split', 'pdf-png', 'pdf-images', 'pdf-rotate', 'copy-files', 'compare', 'email', 'note', 'versions', 'watch', 'zip', 'move', 'rename-date', 'copy-path'],
   sheet: ['sheet-merge', 'sheet-dedupe', 'sheet-csv', 'sheet-xlsx', 'compare', 'smart-rename', 'copy-files', 'versions', 'watch', 'note', 'email', 'zip', 'move', 'rename-date', 'copy-path'],
   doc: ['smart-rename', 'text-copy', 'compare', 'versions', 'watch', 'copy-files', 'note', 'email', 'zip', 'move', 'rename-date', 'copy-path'],
   text: ['text-copy', 'compare', 'smart-rename', 'versions', 'watch', 'note', 'copy-files', 'zip', 'move', 'rename-date', 'copy-path'],

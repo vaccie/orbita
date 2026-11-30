@@ -75,6 +75,10 @@ module.exports = async function selftest({ makeCtx, findAction, versions, store 
   }
   await run('pdf-split', ['scan1.pdf'], (r) => exists(r) && r.outputs.length === 2);
   await run('pdf-images', ['doc2.pdf'], (r) => exists(r) && r.outputs.length === 2);
+  // PDF di 2 pagine -> cartella con 2 PNG; PDF di 1 pagina -> un PNG accanto al file
+  const isPng = (f) => fs.readFileSync(f).subarray(1, 4).toString() === 'PNG';
+  await run('pdf-png', ['doc2.pdf'], (r) => exists(r) && r.outputs.length === 2 && r.outputs.every(isPng));
+  await run('pdf-png', ['scan1 - pagine/Pagina 01.pdf'], (r) => exists(r) && r.outputs.length === 1 && path.dirname(r.outputs[0]) === P('scan1 - pagine') && isPng(r.outputs[0]));
   await run('pdf-text', ['scan1.pdf'], (r) => /Testo copiato/.test(r.message));
   await run('pdf-compress', ['scan1.pdf'], (r) => !!r.message);
   await run('pdf-rotate', ['doc2.pdf'], exists);

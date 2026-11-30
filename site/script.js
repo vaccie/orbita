@@ -100,7 +100,8 @@ const A = {
     run(sel) { sel.forEach((f) => addFile({ name: stem(f.name) + '-compresso.pdf', type: 'pdf', size: Math.round(f.size * 0.26) })); return ['Comprimi', `${kb(sel[0].size)} → ${kb(Math.round(sel[0].size * 0.26))}`]; } },
   'pdf-text': { label: 'Copia testo', icon: 'scan', run() { return ['Copia testo', 'Testo copiato negli appunti']; } },
   'pdf-split': { label: 'Dividi pagine', icon: 'split', run(sel) { addFile({ name: stem(sel[0].name) + ' - pagine', type: 'folder', size: 0 }); return ['Dividi pagine', '3 pagine separate in una cartella']; } },
-  'pdf-images': { label: 'In immagini', icon: 'image', run(sel) { addFile({ name: stem(sel[0].name) + ' - immagini', type: 'folder', size: 0 }); return ['In immagini', '3 pagine salvate come JPG']; } },
+  'pdf-images': { label: 'In JPG', icon: 'image', run(sel) { addFile({ name: stem(sel[0].name) + ' - immagini', type: 'folder', size: 0 }); return ['In JPG', '3 pagine salvate come JPG']; } },
+  'pdf-png': { label: 'In PNG', icon: 'image', hint: 'Ogni pagina diventa un PNG', run(sel) { addFile({ name: stem(sel[0].name) + ' - immagini', type: 'folder', size: 0 }); return ['In PNG', '3 pagine salvate come PNG']; } },
   'pdf-rotate': { label: 'Ruota 90°', icon: 'rotate', run() { return ['Ruota 90°', 'Fatto. Una copia dell\'originale è in Versioni']; } },
   'img-email': { label: 'Riduci per email', icon: 'compress', hint: 'Lato massimo 1600 px',
     run(sel) { sel.forEach((f) => addFile({ name: stem(f.name) + '-email.jpg', type: 'image', size: 412 })); return ['Riduci per email', `${kb(sel[0].size)} → 412 KB`]; } },
@@ -127,7 +128,7 @@ const A = {
 };
 
 const MENUS = {
-  pdf: ['smart-rename', 'pdf-compress', 'pdf-text', 'pdf-split', 'pdf-images', 'pdf-rotate', 'copy-files', 'more'],
+  pdf: ['smart-rename', 'pdf-compress', 'pdf-text', 'pdf-split', 'pdf-png', 'pdf-images', 'pdf-rotate', 'more'],
   pdfMany: ['pdf-merge', 'smart-rename', 'pdf-compress', 'zip', 'copy-files', 'email', 'move', 'more'],
   image: ['img-email', 'img-pdf', 'img-nobg', 'img-ocr', 'smart-rename', 'img-compress', 'img-png', 'more'],
   sheet: ['sheet-dedupe', 'sheet-csv', 'compare', 'versions', 'watch', 'note', 'copy-files', 'more'],

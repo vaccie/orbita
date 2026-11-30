@@ -13,7 +13,10 @@ const versions = require('./src/versions');
 const rules = require('./src/rules');
 const updater = require('./src/updater');
 
-if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
+// La prova automatica gira come copia separata, con dati a parte: non tocca l'Orbita in uso
+const SELFTEST = process.argv.includes('--selftest');
+if (SELFTEST) app.setPath('userData', path.join(os.tmpdir(), 'orbita-selftest-data'));
+if (!SELFTEST && !app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 app.setAppUserModelId('app.orbita.desktop');
 
 const UI = (f) => path.join(__dirname, 'ui', f);
