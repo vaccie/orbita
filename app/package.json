@@ -1,7 +1,7 @@
 {
   "name": "orbita",
   "productName": "Orbita",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Un cerchio di azioni intorno ai tuoi file. Tutto in locale, gratis.",
   "main": "main.js",
   "author": "Orbita",
@@ -22,13 +22,17 @@
       "!dist/**",
       "!scripts/shots.js",
       "!shots/**",
-      "!node_modules/canvas/**"
+      "!node_modules/canvas/**",
+      "!node_modules/onnxruntime-node/bin/napi-v3/darwin/**",
+      "!node_modules/onnxruntime-node/bin/napi-v3/linux/**",
+      "!node_modules/onnxruntime-node/bin/napi-v3/win32/arm64/**"
     ],
     "asarUnpack": [
       "node_modules/uiohook-napi/**",
       "src/native/**",
       "node_modules/tesseract.js/**",
-      "node_modules/tesseract.js-core/**"
+      "node_modules/tesseract.js-core/**",
+      "node_modules/onnxruntime-node/**"
     ],
     "win": {
       "icon": "assets/icon.png",
@@ -51,6 +55,7 @@
   "dependencies": {
     "diff": "^9.0.0",
     "jszip": "^3.10.2",
+    "onnxruntime-node": "^1.20.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^3.11.174",
     "tesseract.js": "^5.1.1",

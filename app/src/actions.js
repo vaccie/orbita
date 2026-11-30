@@ -370,6 +370,46 @@ def({
   },
 });
 
+async function removeBackground(files, ctx, background) {
+  const bg = require('./bgremove');
+  if (!bg.hasModel()) {
+    await bg.ensureModel((pct) => ctx.progress(`Scarico il modello per lo sfondo (solo la prima volta, 178 MB)… ${pct}%`));
+  }
+  const outputs = [], unclear = [];
+  let i = 0;
+  for (const f of files) {
+    i++;
+    ctx.progress(files.length > 1 ? `Rimuovo lo sfondo… ${i} di ${files.length}` : 'Rimuovo lo sfondo…');
+    const { input } = await ctx.worker('bgPrepare', { src: f, side: bg.SIDE });
+    const mask = await bg.predict(input);
+    const dest = sibling(f, background ? '-sfondo-bianco' : '-senza-sfondo', background ? 'jpg' : 'png');
+    const r = await ctx.worker('bgCompose', { src: f, dest, mask, side: bg.SIDE, background });
+    outputs.push(dest);
+    if (r.subject < 0.03) unclear.push(path.basename(f));
+  }
+  return { outputs, unclear };
+}
+
+const unclearNote = (u) => (u.length ? ` · Nessun soggetto chiaro in: ${u.join(', ')} (funziona meglio con persone e oggetti)` : '');
+
+def({
+  id: 'img-nobg', label: 'Rimuovi sfondo', icon: 'eraser', hue: 200, types: ['image'], pipe: true,
+  hint: 'Salva un PNG con lo sfondo trasparente',
+  async run(ctx) {
+    const { outputs, unclear } = await removeBackground(ctx.files, ctx, null);
+    return { outputs, message: `${plural(outputs.length, 'immagine', 'immagini')} senza sfondo (PNG trasparente)${unclearNote(unclear)}` };
+  },
+});
+
+def({
+  id: 'img-nobg-white', label: 'Sfondo bianco', icon: 'eraser', hue: 0, types: ['image'], pipe: true,
+  hint: 'Sostituisce lo sfondo con il bianco',
+  async run(ctx) {
+    const { outputs, unclear } = await removeBackground(ctx.files, ctx, '#ffffff');
+    return { outputs, message: `${plural(outputs.length, 'immagine', 'immagini')} con sfondo bianco${unclearNote(unclear)}` };
+  },
+});
+
 def({
   id: 'img-ocr', label: 'Copia testo', icon: 'scan', hue: 60, types: ['image'],
   hint: 'Riconosce il testo nell\'immagine (OCR)',
@@ -623,7 +663,7 @@ def({
 
 // Ordine predefinito delle azioni per ogni tipo di file (prima versione del cerchio)
 const DEFAULT_ORDER = {
-  image: ['img-email', 'img-pdf', 'img-jpg', 'img-ocr', 'smart-rename', 'img-compress', 'img-webp', 'img-png', 'img-half', 'copy-files', 'zip', 'compare', 'note', 'versions', 'watch', 'move', 'email', 'rename-date', 'copy-path'],
+  image: ['img-email', 'img-pdf', 'img-nobg', 'img-jpg', 'img-ocr', 'smart-rename', 'img-compress', 'img-nobg-white', 'img-webp', 'img-png', 'img-half', 'copy-files', 'zip', 'compare', 'note', 'versions', 'watch', 'move', 'email', 'rename-date', 'copy-path'],
   pdf: ['pdf-merge', 'smart-rename', 'pdf-compress', 'pdf-text', 'pdf-split', 'pdf-images', 'pdf-rotate', 'copy-files', 'compare', 'email', 'note', 'versions', 'watch', 'zip', 'move', 'rename-date', 'copy-path'],
   sheet: ['sheet-merge', 'sheet-dedupe', 'sheet-csv', 'sheet-xlsx', 'compare', 'smart-rename', 'copy-files', 'versions', 'watch', 'note', 'email', 'zip', 'move', 'rename-date', 'copy-path'],
   doc: ['smart-rename', 'text-copy', 'compare', 'versions', 'watch', 'copy-files', 'note', 'email', 'zip', 'move', 'rename-date', 'copy-path'],

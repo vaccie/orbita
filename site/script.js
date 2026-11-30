@@ -15,6 +15,7 @@ fetch('https://api.github.com/repos/vaccie/orbita/releases/latest')
 
 // ---------------------------------------------------------------- icone (stesse dell'app)
 const ICONS = {
+  eraser: '<path d="M8.5 20.5h11"/><path d="M4.6 14.6l9.2-9.2a2 2 0 012.8 0l3.4 3.4a2 2 0 010 2.8l-8 8a3 3 0 01-2.1.9H8.3a2 2 0 01-1.4-.6l-2.3-2.3a2 2 0 010-2.8z"/><path d="M9.5 9.5l5.6 5.6"/>',
   tag: '<path d="M3.5 12.2V4.5a1 1 0 011-1h7.7l8.3 8.3a1 1 0 010 1.4l-7.3 7.3a1 1 0 01-1.4 0z"/><circle cx="8" cy="8" r="1.3"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   archive: '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 002 2h10a2 2 0 002-2V9M10 13h4"/>',
@@ -104,6 +105,7 @@ const A = {
   'img-email': { label: 'Riduci per email', icon: 'compress', hint: 'Lato massimo 1600 px',
     run(sel) { sel.forEach((f) => addFile({ name: stem(f.name) + '-email.jpg', type: 'image', size: 412 })); return ['Riduci per email', `${kb(sel[0].size)} → 412 KB`]; } },
   'img-pdf': { label: 'Crea PDF', icon: 'pdf', run(sel) { addFile({ name: sel.length === 1 ? stem(sel[0].name) + '.pdf' : `Documento_${today}.pdf`, type: 'pdf', size: 720 }); return ['Crea PDF', `${sel.length} ${sel.length === 1 ? 'pagina' : 'pagine'}`]; } },
+  'img-nobg': { label: 'Rimuovi sfondo', icon: 'eraser', hint: 'PNG con sfondo trasparente', run(sel) { sel.forEach((f) => addFile({ name: stem(f.name) + '-senza-sfondo.png', type: 'image', size: 2900 })); return ['Rimuovi sfondo', 'Fatto: PNG con sfondo trasparente']; } },
   'img-png': { label: 'In PNG', icon: 'convert', run(sel) { sel.forEach((f) => addFile({ name: stem(f.name) + '.png', type: 'image', size: 6100 })); return ['In PNG', 'Immagine convertita']; } },
   'img-webp': { label: 'In WEBP', icon: 'convert', run(sel) { sel.forEach((f) => addFile({ name: stem(f.name) + '.webp', type: 'image', size: 690 })); return ['In WEBP', `${kb(sel[0].size)} → 690 KB`]; } },
   'img-ocr': { label: 'Copia testo', icon: 'scan', hint: 'Riconosce il testo nella foto', run() { return ['Copia testo', 'Testo della foto copiato negli appunti']; } },
@@ -127,7 +129,7 @@ const A = {
 const MENUS = {
   pdf: ['smart-rename', 'pdf-compress', 'pdf-text', 'pdf-split', 'pdf-images', 'pdf-rotate', 'copy-files', 'more'],
   pdfMany: ['pdf-merge', 'smart-rename', 'pdf-compress', 'zip', 'copy-files', 'email', 'move', 'more'],
-  image: ['img-email', 'img-pdf', 'img-png', 'img-ocr', 'smart-rename', 'img-compress', 'img-webp', 'more'],
+  image: ['img-email', 'img-pdf', 'img-nobg', 'img-ocr', 'smart-rename', 'img-compress', 'img-png', 'more'],
   sheet: ['sheet-dedupe', 'sheet-csv', 'compare', 'versions', 'watch', 'note', 'copy-files', 'more'],
   doc: ['smart-rename', 'text-copy', 'versions', 'watch', 'note', 'copy-files', 'email', 'more'],
   two: ['compare', 'zip', 'copy-files', 'email', 'move', 'rename-date', 'note', 'more'],

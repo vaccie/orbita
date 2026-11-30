@@ -1,5 +1,6 @@
 // Icone a linea (24x24, stroke). Disegnate per Orbita.
 window.ICONS = {
+  eraser: '<path d="M8.5 20.5h11"/><path d="M4.6 14.6l9.2-9.2a2 2 0 012.8 0l3.4 3.4a2 2 0 010 2.8l-8 8a3 3 0 01-2.1.9H8.3a2 2 0 01-1.4-.6l-2.3-2.3a2 2 0 010-2.8z"/><path d="M9.5 9.5l5.6 5.6"/>',
   tag: '<path d="M3.5 12.2V4.5a1 1 0 011-1h7.7l8.3 8.3a1 1 0 010 1.4l-7.3 7.3a1 1 0 01-1.4 0z"/><circle cx="8" cy="8" r="1.3"/>',
   steps: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.6"/>',
   pie: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/>',

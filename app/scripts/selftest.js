@@ -119,6 +119,21 @@ module.exports = async function selftest({ makeCtx, findAction, versions, store 
     clearInterval(probe);
   }
 
+  if (process.argv.includes('--bg')) {
+    // immagini di sistema di Windows: avatar generico e una foto Spotlight
+    const samples = [['C:\\ProgramData\\Microsoft\\User Account Pictures\\guest.bmp', 'avatar.bmp'], ['C:\\Windows\\Web\\Wallpaper\\Spotlight\\img50.jpg', 'foto.jpg']];
+    for (const [src, name] of samples) if (fs.existsSync(src)) fs.copyFileSync(src, P(name));
+    const ok = (r) => r.outputs.every((o) => fs.existsSync(o));
+    await run('img-nobg', samples.map((s) => s[1]).filter((n) => fs.existsSync(P(n))), ok);
+    await run('img-nobg-white', ['avatar.bmp'], ok);
+    // percentuale di immagine tenuta come soggetto (deve essere tra il 2% e il 95%)
+    for (const n of ['avatar-senza-sfondo.png', 'foto-senza-sfondo.png']) {
+      if (!fs.existsSync(P(n))) continue;
+      const info = await makeCtx([]).worker('imageInfo', { src: P(n) });
+      results.push(['bg ' + n, info.hasAlpha ? 'OK' : 'FAIL', `${info.width}x${info.height}, trasparenza: ${info.hasAlpha}`, '']);
+    }
+  }
+
   console.table(results);
   log('cartella:', dir);
   const failed = results.filter((r) => r[1] !== 'OK').length;

@@ -56,6 +56,56 @@ const jobs = {
     return { data: await encode(c, 'png'), width: bmp.width, height: bmp.height };
   },
 
+  // Rimozione sfondo, 1: immagine -> tensore 3x1024x1024 come vuole il modello ISNet
+  async bgPrepare({ src, side = 1024 }) {
+    const bmp = await loadBitmap(src);
+    const c = new OffscreenCanvas(side, side);
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, 0, 0, side, side);
+    const px = ctx.getImageData(0, 0, side, side).data;
+    let max = 1;
+    for (let i = 0; i < px.length; i += 4) max = Math.max(max, px[i], px[i + 1], px[i + 2]);
+    const n = side * side;
+    const input = new Float32Array(3 * n);
+    for (let i = 0, j = 0; i < n; i++, j += 4) {
+      input[i] = px[j] / max - 0.5;
+      input[n + i] = px[j + 1] / max - 0.5;
+      input[2 * n + i] = px[j + 2] / max - 0.5;
+    }
+    return { input, width: bmp.width, height: bmp.height };
+  },
+
+  // Rimozione sfondo, 2: applica la maschera all'immagine originale, a piena risoluzione
+  async bgCompose({ src, dest, mask, side = 1024, background = null }) {
+    const bmp = await loadBitmap(src);
+    const w = bmp.width, h = bmp.height;
+    const m = new OffscreenCanvas(side, side);
+    const mctx = m.getContext('2d');
+    const img = mctx.createImageData(side, side);
+    for (let i = 0; i < mask.length; i++) { const o = i * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = 255; img.data[o + 3] = mask[i]; }
+    mctx.putImageData(img, 0, 0);
+
+    const c = new OffscreenCanvas(w, h);
+    const ctx = c.getContext('2d');
+    ctx.drawImage(bmp, 0, 0);
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(m, 0, 0, w, h);
+    let out = c;
+    if (background) {
+      out = new OffscreenCanvas(w, h);
+      const o = out.getContext('2d');
+      o.fillStyle = background;
+      o.fillRect(0, 0, w, h);
+      o.drawImage(c, 0, 0);
+    }
+    fs.writeFileSync(dest, await encode(out, background ? 'jpeg' : 'png', 0.92));
+    let kept = 0;
+    for (let i = 0; i < mask.length; i++) if (mask[i] > 127) kept++;
+    return { dest, width: w, height: h, subject: kept / mask.length };
+  },
+
   async pdfText({ src, maxPages = 50 }) {
     const doc = await pdfjsLib.getDocument({ data: new Uint8Array(fs.readFileSync(src)) }).promise;
     const pages = [];
